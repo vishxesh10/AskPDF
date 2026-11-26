@@ -1,100 +1,110 @@
-# Local RAG Backend API 📚🤖
+# AskPDF - Cloud AI Backend API 📄⚡
 
-A fast, lightweight, and modular **Retrieval-Augmented Generation (RAG)** backend built with **FastAPI**, **ChromaDB**, and **Ollama**. It allows users to upload documents (PDFs), index them into a local vector database, and ask context-aware questions with AI.
-
----
-
-## 🚀 Features
-
-- **Document Ingestion:** Upload `.pdf` documents directly via REST API.
-- **Text Chunking & Preprocessing:** Automatic text extraction and chunking with configurable overlap.
-- **Local Vector Database:** Powered by **ChromaDB** with persistence on disk.
-- **Local AI Inference:** 
-  - Embeddings: `nomic-embed-text`
-  - Generation: `llama3.2` (via Ollama)
-- **FastAPI Endpoints:** Clean endpoints for uploading, re-indexing, and querying with Swagger documentation (`/docs`).
-- **CORS Enabled:** Ready to connect with modern frontends (React, Vite, Next.js, Electron).
+A fast, lightweight, and cloud-ready **Retrieval-Augmented Generation (RAG)** backend built with **FastAPI**, **Google Gemini API**, and **ChromaDB**. It processes uploaded PDF documents and provides precise, context-aware answers powered by Google's latest multimodal models.
 
 ---
 
-## 📁 Project Structure
+## 🌟 Key Features
+
+- **Google Gemini Integration:** Uses `gemini-2.5-flash-lite` for ultra-fast and cost-effective text generation.
+- **Instant Document Ingestion:** Upload `.pdf` files through a single `POST /upload` endpoint.
+- **Lightweight Vector Indexing:** Fast deterministic vector hashing that requires **0 MB model downloads** and eliminates network timeouts.
+- **RESTful API:** Clean FastAPI endpoints with interactive Swagger documentation (`/docs`).
+- **Mobile & Web Ready:** Pre-configured CORS middleware to connect seamlessly with Android apps (Capacitor), desktop apps (Electron), and web frontends (React/Vite).
+
+---
+
+## 📁 Architecture & Structure
 
 ```
-localRAG-backend/
+AskPDF-Backend/
 │
 ├── app/
-│   ├── config.py         # Paths, model names, and ChromaDB configuration
-│   ├── database.py       # ChromaDB client & collection helper
-│   ├── document.py       # PDF parsing & text chunking logic
-│   ├── rag.py            # Embedding generation, vector search, & LLM prompt logic
-│   └── routes.py         # API route handlers (/upload, /ask, /build)
+│   ├── config.py         # Environment variables & model configuration
+│   ├── database.py       # ChromaDB vector store setup
+│   ├── document.py       # PDF text extraction and chunking logic
+│   ├── embeddings.py     # Lightweight vector embedding adapter
+│   ├── rag.py            # Context retrieval & Gemini API inference
+│   └── routes.py         # API route handlers (/upload, /ask)
 │
-├── main.py               # FastAPI application entry point with CORS
-├── pyproject.toml        # Dependencies and project specifications
+├── main.py               # FastAPI entry point with CORS middleware
+├── pyproject.toml        # Project dependencies
+├── .env.example          # Environment variable template
 └── README.md             # Project documentation
 ```
 
 ---
 
-## 🛠️ Prerequisites
+## ⚙️ Prerequisites & Setup
 
 1. **Python:** >= 3.10
-2. **Ollama:** Installed and running locally ([Download Ollama](https://ollama.com/download))
-   Pull the required models:
-   ```bash
-   ollama pull nomic-embed-text
-   ollama pull llama3.2
-   ```
+2. **Google Gemini API Key:** Get a free key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
----
-
-## ⚙️ Installation & Setup
+### Installation Steps
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/vishxesh10/localRAG.git
-   cd localRAG
+   git clone https://github.com/vishxesh10/AskPDF.git
+   cd AskPDF
    ```
 
-2. **Set up virtual environment & install dependencies:**
-   Using `uv` (recommended):
+2. **Create and activate a virtual environment:**
    ```bash
+   # Using uv
    uv venv
-   uv pip install -r pyproject.toml
-   ```
-   Or using standard `pip`:
-   ```bash
+   # Or using standard python
    python -m venv .venv
-   # Windows
-   .\.venv\Scripts\activate
-   # Linux/macOS
-   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   uv pip install -r pyproject.toml
+   # Or with pip
    pip install -r pyproject.toml
    ```
 
-3. **Start the FastAPI Server:**
-   ```bash
-   uv run uvicorn main:app --reload
+4. **Configure Environment Variables:**
+   Create a `.env` file in the root directory:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
    ```
-
-The server will start at `http://127.0.0.1:8000`.
 
 ---
 
-## 📡 API Endpoints
+## 🚀 Running the Server
+
+Start the server using `uvicorn`:
+
+```bash
+uv run uvicorn main:app --reload
+```
+
+To allow connections from mobile devices or Android emulators on the same network:
+```bash
+uv run uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+The API will be available at `http://127.0.0.1:8000`.
+
+---
+
+## 📡 API Reference
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Health check endpoint. |
-| `POST` | `/upload` | Upload a PDF document, chunk it, and index it into ChromaDB. |
-| `GET` | `/ask?question=...` | Query the knowledge base and receive an LLM-generated answer. |
-| `GET` | `/build` | Re-index the default document (`lecture.pdf`). |
+| `POST` | `/upload` | Upload a PDF document (`multipart/form-data`) to extract and index text chunks. |
+| `GET` | `/ask?question=...` | Query the knowledge base. Retrieves top chunks and returns Gemini's answer. |
 
-Interactive Swagger API docs available at:  
+Interactive API Documentation:
 👉 **`http://127.0.0.1:8000/docs`**
 
 ---
 
-## 🔒 Privacy & Offline Capability
+## ☁️ Deployment
 
-All embeddings and LLM generations run **100% locally** on your machine. No data or queries leave your local environment.
+This backend is designed to deploy on free cloud platforms such as **Render**, **Railway**, or **Fly.io**:
+
+- **Build Command:** `pip install -r pyproject.toml`
+- **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **Environment Variable:** Set `GEMINI_API_KEY` in your cloud dashboard.
