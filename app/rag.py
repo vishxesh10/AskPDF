@@ -14,8 +14,14 @@ def build_knowledge_base(pdf_path: str = DEFAULT_PDF) -> int:
     """Reads PDF and stores chunks into ChromaDB vector database."""
     text = read_pdf(pdf_path)
     chunks = chunk_text(text)
+    if not chunks:
+        return 0
 
     collection = get_collection()
+    existing_ids = collection.get(include=[]).get("ids", [])
+    if existing_ids:
+        collection.delete(ids=existing_ids)
+
     collection.add(
         documents=chunks,
         ids=[f"chunk-{i}" for i in range(len(chunks))],

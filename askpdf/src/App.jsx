@@ -15,8 +15,15 @@ export default function App() {
 
   // 1. PDF Upload Handler
   const handleFileUpload = async (e) => {
-    const file = e.target.files[0];
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
+
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      setStatus('Please select a valid PDF file.');
+      input.value = '';
+      return;
+    }
 
     setUploading(true);
     setStatus(`Uploading ${file.name}...`);
@@ -29,17 +36,26 @@ export default function App() {
         method: 'POST',
         body: formData,
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.detail || `Upload failed (${res.status}).`);
+      }
 
       setStatus(data.message);
       setMessages((prev) => [
         ...prev,
         { sender: 'ai', text: `Document "${file.name}" has been processed and indexed. You can now ask questions about it.` }
       ]);
-    } catch {
-      setStatus('Failed to upload. Check backend connection.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Failed to upload. Check backend connection.');
+      setMessages((prev) => [
+        ...prev,
+        { sender: 'ai', text: 'PDF upload failed. Make sure the backend is running and the file contains readable text.' }
+      ]);
     } finally {
       setUploading(false);
+      input.value = '';
     }
   };
 
