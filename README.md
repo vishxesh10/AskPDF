@@ -6,7 +6,7 @@ A fast, lightweight, and cloud-ready **Retrieval-Augmented Generation (RAG)** ba
 
 ## 🌟 Key Features
 
-- **Google Gemini Integration:** Uses `gemini-2.5-flash-lite` for ultra-fast and cost-effective text generation.
+- **Google Gemini Integration:** Uses `gemini-3.5-flash-lite` for text generation.
 - **Instant Document Ingestion:** Upload `.pdf` files through a single `POST /upload` endpoint.
 - **Lightweight Vector Indexing:** Fast deterministic vector hashing that requires **0 MB model downloads** and eliminates network timeouts.
 - **RESTful API:** Clean FastAPI endpoints with interactive Swagger documentation (`/docs`).
@@ -37,7 +37,7 @@ AskPDF-Backend/
 
 ## ⚙️ Prerequisites & Setup
 
-1. **Python:** >= 3.10
+1. **Python:** >= 3.14
 2. **Google Gemini API Key:** Get a free key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
 ### Installation Steps
@@ -86,6 +86,20 @@ uv run uvicorn main:app --host 0.0.0.0 --port 8000
 
 The API will be available at `http://127.0.0.1:8000`.
 
+### Running the Frontend
+
+In a second terminal, start the Vite frontend:
+
+```bash
+cd askpdf
+npm install
+npm run dev
+```
+
+The frontend sends uploads to `http://127.0.0.1:8000` by default. If the backend
+runs at a different address, update `API_BASE_URL` in `askpdf/src/config.js`.
+Keep the backend running while using the frontend.
+
 ---
 
 ## 📡 API Reference
@@ -93,8 +107,12 @@ The API will be available at `http://127.0.0.1:8000`.
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Health check endpoint. |
-| `POST` | `/upload` | Upload a PDF document (`multipart/form-data`) to extract and index text chunks. |
+| `POST` | `/upload` | Upload a PDF using the `file` multipart form field. The PDF must contain extractable text. A successful upload replaces the currently indexed document. |
 | `GET` | `/ask?question=...` | Query the knowledge base. Retrieves top chunks and returns Gemini's answer. |
+
+Invalid file types return `400`; PDFs with no readable text also return `400`.
+PDF parsing or indexing failures return `422`, with details in the response.
+Scanned/image-only PDFs are not supported unless they contain an extractable text layer.
 
 Interactive API Documentation:
 👉 **`http://127.0.0.1:8000/docs`**
